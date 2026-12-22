@@ -12,13 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
-          ref: 11a8ce574ae9abacdfcf5443a0c5f17edfc4b4ba
+          ref: a7e3fb11e9551d9d6027db4c5ca6dbab997953b0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '18'
       - run: |
-          test "$(git rev-parse HEAD)" = 11a8ce574ae9abacdfcf5443a0c5f17edfc4b4ba
+          test "$(git rev-parse HEAD)" = a7e3fb11e9551d9d6027db4c5ca6dbab997953b0
           npm ci
           npm run verify
       - name: Explicit MAZA registration and address fixture

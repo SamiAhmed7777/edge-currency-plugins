@@ -12,17 +12,19 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
-          ref: bc1e214375783829fafe8c1babd0c86167d96dba
+          ref: 7440e1ef4b14a3e9ccc5a95a0c47aadf32a06bb1
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '18'
       - run: |
-          test "$(git rev-parse HEAD)" = bc1e214375783829fafe8c1babd0c86167d96dba
+          test "$(git rev-parse HEAD)" = 7440e1ef4b14a3e9ccc5a95a0c47aadf32a06bb1
           npm ci
           npm run verify
       - name: Explicit MAZA registration and address fixture
         run: npm test -- --grep 'MAZA package-entry and address interoperability' --fail-zero
+      - name: Explicit offline MAZA wallet history and unsigned spend
+        run: npm test -- --grep 'MAZA offline wallet acceptance' --fail-zero
   backend-smoke:
     # Live, read-only checks. No wallet seed, keys, spending or broadcast.
     runs-on: ubuntu-latest

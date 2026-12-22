@@ -1,0 +1,25 @@
+name: MAZA exact-head verification
+on:
+  push:
+    branches: ['ci/maza-verify-e16419c']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: e16419c36273bb9a0e6566bae92dcb7deec6f8a9
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - run: |
+          test "$(git rev-parse HEAD)" = e16419c36273bb9a0e6566bae92dcb7deec6f8a9
+          npm ci
+          npm run verify
+      - name: Explicit MAZA registration and address fixture
+        run: npm test -- --grep 'MAZA package-entry and address interoperability' --fail-zero

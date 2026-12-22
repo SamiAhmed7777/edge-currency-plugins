@@ -23,3 +23,37 @@ jobs:
           npm run verify
       - name: Explicit MAZA registration and address fixture
         run: npm test -- --grep 'MAZA package-entry and address interoperability' --fail-zero
+  backend-smoke:
+    # Live, read-only checks. No wallet seed, keys, spending or broadcast.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: MAZA Blockbook status and public address lookup
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint=https://blockbook.mazaexplorer.samitest.space
+          curl --fail --silent --show-error --max-time 30 --retry 2 "$endpoint/api/v2" -o status.json
+          python3 - <<'PY'
+          import json
+          with open('status.json') as f:
+              status = json.load(f)
+          bb, backend = status['blockbook'], status['backend']
+          coin = str(bb['coin']).lower().replace(' ', '')
+          assert coin in ('maza', 'mazacoin'), f'wrong Blockbook coin: {coin}'
+          assert backend['chain'] == 'main', 'not mainnet'
+          assert bb['inSync'] is True, 'Blockbook not synchronized'
+          assert abs(int(bb['bestHeight']) - int(backend['blocks'])) <= 2, 'backend height mismatch'
+          print('MAZA Blockbook synced height:', bb['bestHeight'])
+          PY
+          for addr in MLhJ8cs5sG8YY6YcMs5rmqCV6hZjqF7LEE 4tZQG9RwL7neKn64vb4348L9VaAxCXLAio maza1qwdjj0736p6z9j5tct3ydwxgyjy3e7085de6aae; do
+            curl --fail --silent --show-error --max-time 30 --retry 2 "$endpoint/api/v2/address/$addr?details=basic" -o address.json
+            python3 - "$addr" <<'PY'
+          import json, sys
+          with open('address.json') as f:
+              data = json.load(f)
+          assert data['address'] == sys.argv[1], 'address mismatch'
+          assert isinstance(data['balance'], str) and data['balance'].isdigit(), 'invalid atomic balance'
+          print('Public address format accepted:', sys.argv[1])
+          PY
+          done

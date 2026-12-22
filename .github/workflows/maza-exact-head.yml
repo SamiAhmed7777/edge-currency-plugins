@@ -12,18 +12,18 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
-          ref: 0b647eddb5d8232ee5ce30c932a7b07f4d0f9286
+          ref: 7721d7ae6cb91527c164ec84e6e6235a21171d77
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '18'
       - run: |
-          test "$(git rev-parse HEAD)" = 0b647eddb5d8232ee5ce30c932a7b07f4d0f9286
+          test "$(git rev-parse HEAD)" = 7721d7ae6cb91527c164ec84e6e6235a21171d77
           npm ci
           npm run verify
       - name: Explicit MAZA registration and address fixture
         run: npm test -- --grep 'MAZA package-entry and address interoperability' --fail-zero
-      - name: Explicit offline MAZA wallet history and unsigned spend
+      - name: Explicit offline MAZA wallet history, unsigned spend and synthetic sign/save
         run: npm test -- --grep 'MAZA offline wallet acceptance' --fail-zero
       - name: Fresh ephemeral watch-only wallet sync against MAZA Blockbook
         env:
